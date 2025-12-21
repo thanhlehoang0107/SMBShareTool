@@ -16,24 +16,40 @@ APP_INFO = {
     "author": "ThanhRòm"
 }
 
-def show_startup_info():
+def show_startup_info(parent=None):
+    """
+    Hiển thị hộp thoại giới thiệu ứng dụng khi khởi động.
+    Nếu có parent, dialog sẽ căn giữa trên parent.
+    """
     if not SHOW_STARTUP_INFO:
         return
-    try:
-        import tkinter as tk
-        from tkinter import messagebox
-        temp_root = tk.Tk()
-        temp_root.withdraw()
-        msg = f"📁 {APP_INFO['name']}\n\n"
-        msg += f"📝 {APP_INFO['description']}\n\n"
-        msg += "✨ Tính năng:\n"
-        for f in APP_INFO['features']:
-            msg += f"  • {f}\n"
-        msg += f"\n👤 Tác giả: {APP_INFO['author']}"
+    
+    msg = f"📁 {APP_INFO['name']}\n\n"
+    msg += f"📝 {APP_INFO['description']}\n\n"
+    msg += "✨ Tính năng:\n"
+    for f in APP_INFO['features']:
+        msg += f"  • {f}\n"
+    msg += f"\n👤 Tác giả: {APP_INFO['author']}"
+    
+    if parent:
+        dialog = tk.Toplevel(parent)
+        dialog.title("Giới thiệu ứng dụng")
+        dialog.transient(parent)
+        dialog.grab_set()
+        dialog.resizable(False, False)
+        
+        frame = ttk.Frame(dialog, padding=20)
+        frame.pack(fill=tk.BOTH, expand=True)
+        ttk.Label(frame, text=msg, justify=tk.LEFT, font=("Segoe UI", 10)).pack(pady=10)
+        ttk.Button(frame, text="OK", command=dialog.destroy, width=15).pack(pady=10)
+        
+        dialog.update_idletasks()
+        x = parent.winfo_x() + (parent.winfo_width() // 2) - (dialog.winfo_width() // 2)
+        y = parent.winfo_y() + (parent.winfo_height() // 2) - (dialog.winfo_height() // 2)
+        dialog.geometry(f"+{x}+{y}")
+        dialog.wait_window()
+    else:
         messagebox.showinfo("Giới thiệu ứng dụng", msg)
-        temp_root.destroy()
-    except:
-        print(f"[INFO] {APP_INFO['name']} - {APP_INFO['description']}")
 # ============================================================
 
 # =========================
@@ -129,7 +145,6 @@ def browse_folder():
 # =========================
 # Tạo giao diện Tkinter
 # =========================
-show_startup_info()
 root = tk.Tk()
 root.title("Cấu hình Share SMB nâng cao")
 
@@ -165,5 +180,8 @@ combo_perm.grid(row=3, column=1)
 
 # Nút tạo share
 tk.Button(root, text="Tạo Share", command=summarize_and_apply).grid(row=4, column=1, pady=10)
+
+# Hiển thị thông báo khởi động sau khi UI tải xong
+root.after(100, lambda: show_startup_info(root))
 
 root.mainloop()
